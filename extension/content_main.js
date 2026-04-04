@@ -1,13 +1,11 @@
 /**
- * SCANSHIELD — Real-Time LinkedIn Telemetry Interceptor & OPSEC Shield
- * Copyright (c) 2026 Security 360, LLC DBA NEATLABS™
- * Licensed under the MIT License — see LICENSE for details
- * https://github.com/neatlabs-ai/scanshield
+ * SCANSHIELD v3.0 — content_main.js
+ * Runs in world: "MAIN" — same JavaScript context as LinkedIn's code.
+ * This is the ONLY way to intercept LinkedIn's fetch/Image/XHR calls.
  *
- * NEATLABS™ and SCANSHIELD are trademarks of Security 360, LLC
- * Security 360, LLC is a Service-Disabled Veteran-Owned Small Business (SDVOSB)
+ * Communication: dispatches CustomEvents on window, picked up by content_relay.js
+ * (which runs in isolated world and has chrome.runtime access).
  */
-
 (function () {
   'use strict';
 
