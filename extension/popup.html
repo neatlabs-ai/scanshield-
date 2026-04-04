@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCANSHIELD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #080a0c;
+    --bg2:     #0e1114;
+    --bg3:     #141820;
+    --border:  #1e2530;
+    --accent:  #e8002d;
+    --accent2: #ff6b35;
+    --amber:   #ffb627;
+    --green:   #00c875;
+    --purple:  #a855f7;
+    --blue:    #0095ff;
+    --text:    #c8d0dc;
+    --text2:   #6a7485;
+    --mono:    'Share Tech Mono', monospace;
+    --head:    'Barlow Condensed', sans-serif;
+    --body:    'Barlow', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:400px; min-height:560px; background:var(--bg); color:var(--text); font-family:var(--body); font-size:13px; overflow:hidden; }
+
+  /* HEADER */
+  .hdr { background:var(--bg2); border-bottom:1px solid var(--border); padding:10px 14px 0; }
+  .hdr-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .logo { display:flex; align-items:baseline; gap:6px; }
+  .logo-mark { font-family:var(--head); font-weight:900; font-size:20px; letter-spacing:.05em; color:#fff; }
+  .logo-mark span { color:var(--accent); }
+  .logo-sub { font-family:var(--mono); font-size:8px; color:var(--text2); letter-spacing:.15em; text-transform:uppercase; }
+  .badge-wrap { display:flex; align-items:center; gap:8px; }
+  .status-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:pulse 2s infinite; }
+  .status-dot.inactive { background:var(--text2); box-shadow:none; animation:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .intercept-count { font-family:var(--mono); font-size:11px; color:var(--accent); background:rgba(232,0,45,.1); border:1px solid rgba(232,0,45,.25); padding:2px 7px; border-radius:3px; }
+  .intercept-count.zero { color:var(--text2); background:transparent; border-color:var(--border); }
+
+  /* TABS */
+  .tabs { display:flex; }
+  .tab { flex:1; padding:8px 4px; font-family:var(--head); font-weight:600; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text2); background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer; transition:all .15s; text-align:center; }
+  .tab:hover { color:var(--text); }
+  .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+  /* PANELS */
+  .panel { display:none; padding:12px 14px; }
+  .panel.active { display:block; }
+
+  /* FEED */
+  .feed-controls { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .feed-label { font-family:var(--mono); font-size:9px; letter-spacing:.15em; color:var(--text2); text-transform:uppercase; }
+  .btn-sm { font-family:var(--mono); font-size:9px; letter-spacing:.1em; padding:3px 8px; background:transparent; border:1px solid var(--border); color:var(--text2); cursor:pointer; border-radius:2px; text-transform:uppercase; transition:all .15s; }
+  .btn-sm:hover { border-color:var(--text2); color:var(--text); }
+
+  .event-list { max-height:400px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; }
+  .event-list::-webkit-scrollbar { width:3px; }
+  .event-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+  .event-item { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); padding:7px 10px; border-radius:2px; animation:slideIn .2s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Event type colors */
+  .event-item.LI_TRACK       { border-left-color:var(--accent); }
+  .event-item.HUMAN_SECURITY { border-left-color:var(--accent2); }
+  .event-item.APFC_FINGERPRINT { border-left-color:var(--amber); }
+  .event-item.EXT_PROBE      { border-left-color:var(--purple); }
+  .event-item.EXT_DETECTED   { border-left-color:var(--accent); background:rgba(232,0,45,.06); }
+  .event-item.PROBE_BATCH    { border-left-color:var(--blue); }
+  .event-item.CONTENT_ALIVE { border-left-color:var(--green); }
+  .tag-alive { background:rgba(0,200,117,.15); color:var(--green); border:1px solid rgba(0,200,117,.3); }
+  .event-item.blocked        { opacity:.5; border-left-color:var(--green) !important; }
+
+  .event-row1 { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px; }
+  .event-type { font-family:var(--head); font-weight:700; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  .event-time { font-family:var(--mono); font-size:9px; color:var(--text2); flex-shrink:0; margin-left:8px; }
+  .event-url { font-family:var(--mono); font-size:9px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tag { display:inline-block; font-family:var(--mono); font-size:8px; letter-spacing:.1em; padding:1px 5px; border-radius:2px; text-transform:uppercase; margin-left:6px; }
+  .tag-live    { background:rgba(232,0,45,.15); color:var(--accent); border:1px solid rgba(232,0,45,.3); }
+  .tag-blocked { background:rgba(0,200,117,.15); color:var(--green); border:1px solid rgba(0,200,117,.3); }
+  .tag-probe   { background:rgba(168,85,247,.15); color:var(--purple); border:1px solid rgba(168,85,247,.3); }
+  .tag-exposed { background:rgba(255,182,39,.15); color:var(--amber); border:1px solid rgba(255,182,39,.3); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align:center; padding:40px 20px; color:var(--text2); }
+  .empty-icon { font-size:32px; margin-bottom:10px; opacity:.4; }
+  .empty-label { font-family:var(--head); font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px; }
+  .empty-sub { font-size:11px; line-height:1.5; }
+
+  /* EXPOSURE */
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px; }
+  .stat-box { background:var(--bg2); border:1px solid var(--border); border-radius:3px; padding:8px 10px; text-align:center; }
+  .stat-num { font-family:var(--head); font-size:28px; font-weight:900; line-height:1; margin-bottom:2px; }
+  .stat-num.red { color:var(--accent); }
+  .stat-num.dim { color:var(--text2); }
+  .stat-lbl { font-family:var(--mono); font-size:8px; color:var(--text2); text-transform:uppercase; letter-spacing:.1em; }
+  .section-head { font-family:var(--head); font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--text2); margin-bottom:6px; border-bottom:1px solid var(--border); padding-bottom:4px; }
+  .ext-list { max-height:290px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; }
+  .ext-list::-webkit-scrollbar { width:3px; }
+  .ext-list::-webkit-scrollbar-thumb { background:var(--border); }
+  .ext-item { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); padding:7px 10px; border-radius:2px; display:flex; align-items:center; justify-content:space-between; }
+  .ext-item.CRITICAL { border-left-color:var(--accent); }
+  .ext-item.HIGH     { border-left-color:var(--accent2); }
+  .ext-item.MEDIUM   { border-left-color:var(--amber); }
+  .ext-item.LOW      { border-left-color:var(--green); }
+  .ext-name { font-size:12px; font-weight:500; color:var(--text); }
+  .ext-cat  { font-family:var(--mono); font-size:9px; color:var(--text2); }
+  .risk-badge { font-family:var(--mono); font-size:8px; font-weight:700; letter-spacing:.08em; padding:2px 6px; border-radius:2px; text-transform:uppercase; flex-shrink:0; }
+  .risk-badge.CRITICAL { background:rgba(232,0,45,.2); color:var(--accent); border:1px solid rgba(232,0,45,.4); }
+  .risk-badge.HIGH     { background:rgba(255,107,53,.2); color:var(--accent2); border:1px solid rgba(255,107,53,.4); }
+  .risk-badge.MEDIUM   { background:rgba(255,182,39,.2); color:var(--amber); border:1px solid rgba(255,182,39,.4); }
+  .risk-badge.LOW      { background:rgba(0,200,117,.2); color:var(--green); border:1px solid rgba(0,200,117,.4); }
+
+  /* SETTINGS */
+  .setting-row { background:var(--bg2); border:1px solid var(--border); border-radius:3px; padding:12px 14px; margin-bottom:8px; }
+  .setting-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+  .setting-title { font-family:var(--head); font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text); }
+  .setting-desc { font-size:11px; color:var(--text2); line-height:1.5; }
+  .toggle { position:relative; width:40px; height:22px; flex-shrink:0; }
+  .toggle input { opacity:0; width:0; height:0; }
+  .toggle-slider { position:absolute; inset:0; background:var(--bg3); border:1px solid var(--border); border-radius:22px; cursor:pointer; transition:all .2s; }
+  .toggle-slider:before { content:''; position:absolute; width:16px; height:16px; left:2px; top:2px; background:var(--text2); border-radius:50%; transition:all .2s; }
+  .toggle input:checked + .toggle-slider { background:rgba(232,0,45,.2); border-color:var(--accent); }
+  .toggle input:checked + .toggle-slider:before { transform:translateX(18px); background:var(--accent); box-shadow:0 0 6px var(--accent); }
+  .warn-box { background:rgba(255,182,39,.08); border:1px solid rgba(255,182,39,.25); border-radius:3px; padding:8px 10px; font-size:11px; color:var(--amber); line-height:1.5; margin-bottom:8px; }
+  .info-box { background:rgba(0,149,255,.08); border:1px solid rgba(0,149,255,.2); border-radius:3px; padding:8px 10px; font-size:11px; color:#5ba8ff; line-height:1.5; margin-bottom:8px; }
+
+  /* FOOTER */
+  .footer { padding:8px 14px; border-top:1px solid var(--border); background:var(--bg2); display:flex; align-items:center; justify-content:space-between; }
+  .footer-brand { font-family:var(--mono); font-size:8px; letter-spacing:.15em; color:var(--text2); text-transform:uppercase; }
+  .footer-brand span { color:var(--accent); }
+  .footer-link { font-family:var(--mono); font-size:8px; color:var(--text2); text-decoration:none; letter-spacing:.08em; }
+  .footer-link:hover { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">
+      <div class="logo-mark">SCAN<span>SHIELD</span>™</div>
+      <div class="logo-sub">by NEATLABS™</div>
+    </div>
+    <div class="badge-wrap">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="intercept-count zero" id="interceptCount">0 EVENTS</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="feed">Live Feed</button>
+    <button class="tab" data-tab="exposure">Your Exposure</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+</div>
+
+<!-- LIVE FEED -->
+<div class="panel active" id="panel-feed">
+  <div class="feed-controls">
+    <span class="feed-label" id="feedLabel">Monitoring active</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-sm" id="reloadBtn">↺ Reload Tab</button>
+      <button class="btn-sm" id="clearBtn">Clear Log</button>
+    </div>
+  </div>
+  <div class="reload-hint" id="reloadHint" style="display:none;background:rgba(255,182,39,.08);border:1px solid rgba(255,182,39,.25);border-radius:3px;padding:7px 10px;margin-bottom:8px;font-family:var(--mono);font-size:9px;color:var(--amber);letter-spacing:.05em;">
+    ⚠ No telemetry detected yet. Click ↺ Reload Tab or press Ctrl+Shift+R on LinkedIn to capture fresh events.
+  </div>
+  <div class="event-list" id="eventList">
+    <div class="empty-state">
+      <div class="empty-icon">📡</div>
+      <div class="empty-label">Awaiting Signal</div>
+      <div class="empty-sub">Click ↺ Reload Tab above, or press<br><strong>Ctrl+Shift+R</strong> on LinkedIn to start capturing.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPOSURE -->
+<div class="panel" id="panel-exposure">
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-num red" id="statExposed">—</div>
+      <div class="stat-lbl">Exposed</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num dim" id="statTotal">—</div>
+      <div class="stat-lbl">Installed</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num dim" id="statScanList">—</div>
+      <div class="stat-lbl">In DB</div>
+    </div>
+  </div>
+  <div class="section-head">Extensions LinkedIn Can Identify on Your Browser</div>
+  <div class="ext-list" id="extList">
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-label">Scanning...</div>
+      <div class="empty-sub">Visit LinkedIn to trigger the audit.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="panel" id="panel-settings">
+  <div class="info-box">
+    SCANSHIELD v3.0 intercepts LinkedIn's telemetry (li/track), HUMAN Security pixel, APFC device fingerprinting, and extension probe calls in real-time — all from the page's own JavaScript context.
+  </div>
+  <div class="setting-row">
+    <div class="setting-title-row">
+      <span class="setting-title">⛔ Block Mode (OPSEC)</span>
+      <label class="toggle">
+        <input type="checkbox" id="blockToggle">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="setting-desc">
+      Blocks all requests to <code>li/track</code>, HUMAN Security, and PerimeterX. Your fingerprint and extension list will not leave your browser.
+    </div>
+  </div>
+  <div class="warn-box" id="blockWarning" style="display:none;">
+    ⚠ Block Mode active. LinkedIn telemetry is being suppressed.
+  </div>
+  <div class="setting-row">
+    <div class="setting-title-row">
+      <span class="setting-title">📋 Intelligence Sources</span>
+    </div>
+    <div class="setting-desc">
+      LinkedIn probes 2,953–6,000+ extension IDs per page load. Full list:<br>
+      <a href="https://browsergate.eu" target="_blank" class="footer-link">→ browsergate.eu</a><br>
+      <a href="https://github.com/fairlinked/linkedin-extension-fingerprinting" target="_blank" class="footer-link">→ Full ID list on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="footer-brand">NEATLABS™ <span>SCANSHIELD</span> v3.1.0</span>
+  <a href="https://browsergate.eu" target="_blank" class="footer-link">browsergate.eu</a>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
