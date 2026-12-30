@@ -10,7 +10,7 @@
 [![Status](https://img.shields.io/badge/Status-Experimental-orange.svg)]()
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue.svg)](extension/manifest.json)
 [![Browser](https://img.shields.io/badge/Browser-Chrome%20%7C%20Brave%20%7C%20Edge-blue.svg)]()
-[![SDVOSB](https://img.shields.io/badge/SDVOSB-Security%20360%20LLC-darkred.svg)](https://neatlabs.ai)
+[![VOSB](https://img.shields.io/badge/VOSB-Security%20360%20LLC-darkred.svg)](https://neatlabs.ai)
 
 *Built by a 28-year federal cybersecurity veteran who got tired of watching a social media platform treat the browser like an open intelligence file.*
 
@@ -223,7 +223,7 @@ Security 360, LLC DBA NEATLABS™ is not liable for any consequences arising fro
 
 ## About NEATLABS™
 
-NEATLABS™ is the research and tooling brand of **Security 360, LLC**, a **Service-Disabled Veteran-Owned Small Business (SDVOSB)** with 28+ years of federal cybersecurity experience.
+NEATLABS™ is the research and tooling brand of **Security 360, LLC**, a **Veteran-Owned Small Business (VOSB)** with 28+ years of federal cybersecurity experience.
 
 - 🌐 [neatlabs.ai](https://neatlabs.ai)
 - 🐙 [github.com/neatlabs-ai](https://github.com/neatlabs-ai)
