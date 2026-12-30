@@ -35,4 +35,4 @@ We maintain a curated subset in `content_relay.js` and `background.js`. If you w
 
 ---
 
-NEATLABS™ | Security 360, LLC | SDVOSB
+NEATLABS™ | Security 360, LLC | VOSB
